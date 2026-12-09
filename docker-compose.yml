@@ -1,0 +1,39 @@
+services:
+  mongodb:
+    image: mongo:7
+    container_name: counselling_db
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongodb_data:/data/db
+    restart: unless-stopped
+
+  eduforge-client:
+    build: 
+      context: ./EduForge-Landing
+      dockerfile: Dockerfile
+    container_name: eduforge-client
+    ports:
+      - "80:80"
+    restart: always
+    environment:
+      - NODE_ENV=production
+    depends_on:
+      - eduforge-server
+
+  eduforge-server:
+    build:
+      context: ./server
+      dockerfile: Dockerfile
+    container_name: eduforge-server
+    ports:
+      - "5000:5000"
+    restart: always
+    environment:
+      - NODE_ENV=production
+      - MONGO_URI=mongodb://mongodb:27017/EduFordge
+    depends_on:
+      - mongodb
+
+volumes:
+  mongodb_data:
